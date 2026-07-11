@@ -26,6 +26,8 @@ uvicorn app.main:app --reload
 
 Then run `cd frontend && npm install && cp .env.example .env.local && npm run dev`. Alternatively, `docker compose up --build` starts the stack. The local CockroachDB container is insecure and must not be used in production.
 
+Frontend routes include `/dashboard`, `/assets`, `/assets/new`, `/assets/[id]`, `/assets/[id]/guardian`, `/memory`, and `/architecture`. Configure `NEXT_PUBLIC_API_BASE_URL` for the FastAPI origin. `NEXT_PUBLIC_DEMO_MODE=true` permits a clearly labeled curated fallback asset only when the API is unreachable; set it to `false` to show connection errors and prohibit mock fallback.
+
 ## Environment variables
 
 Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `EMBEDDING_PROVIDER`, `REASONING_PROVIDER`, `AWS_REGION`, `BEDROCK_EMBEDDING_MODEL_ID`, `BEDROCK_REASONING_MODEL_ID`, and `S3_BUCKET_NAME`. Frontend: `NEXT_PUBLIC_API_BASE_URL`.

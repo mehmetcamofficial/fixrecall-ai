@@ -5,6 +5,8 @@ Browser → Next.js → FastAPI routes → services → SQLAlchemy/psycopg → C
                                   └─ future: S3, Lambda, Textract, Bedrock
 ```
 
+The Next.js App Router frontend provides dashboard, asset inventory/detail, Guardian workspace, Memory Explorer, and architecture views. It uses `NEXT_PUBLIC_API_BASE_URL` through a centralized typed client with timeouts and structured errors. `NEXT_PUBLIC_DEMO_MODE=true` allows only a visibly labeled curated fallback when the backend is unreachable; production mode never substitutes mock data.
+
 Routes validate data; services own transaction boundaries and retry CockroachDB serialization failures (`SQLSTATE 40001`) only for safe operations. Sessions are request-scoped and closed.
 
 UUID keys avoid centralized sequences, timezone-aware timestamps preserve chronology, and indexes serve tenant/timeline paths.

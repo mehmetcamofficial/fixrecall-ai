@@ -1,0 +1,2 @@
+"use client";import {useEffect,useState} from "react";import {api} from "@/lib/api";
+export function ConnectionIndicator(){const [ok,setOk]=useState<boolean|null>(null);useEffect(()=>{api.health().then(()=>setOk(true)).catch(()=>setOk(false))},[]);return <span className="inline-flex items-center gap-2 text-xs text-slate-400"><i className={`h-2 w-2 rounded-full ${ok===null?"bg-amber-300":ok?"bg-emerald-400":"bg-rose-400"}`}/>{ok===null?"Checking API":ok?"Backend online":"Backend offline"}</span>}
