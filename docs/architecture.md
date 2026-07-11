@@ -20,6 +20,13 @@ domain event → Memory Service → EmbeddingProvider → CockroachDB memories
                          └─ cosine semantic retrieval
 ```
 
-The current `HashingEmbeddingProvider` is deterministic and local, keeping the persistence and retrieval pipeline operational without an external model. A future Bedrock implementation replaces the provider behind the same interface. Database access remains behind the service layer so a CockroachDB Managed MCP adapter can be added without changing route contracts.
+`EmbeddingProvider` has two configured adapters:
+
+- `local`: deterministic hashing for development and tests; it never accesses AWS.
+- `bedrock`: Amazon Bedrock Runtime through boto3, using the default AWS credential chain, explicit connection/read timeouts, and bounded exponential retry for transient failures.
+
+Provider selection uses `EMBEDDING_PROVIDER=local|bedrock`. The default Bedrock model is Amazon Titan Embeddings G1 Text (`amazon.titan-embed-text-v1`), whose response is expected to contain exactly 1,536 values. A dimension mismatch is a configuration error; vectors are never truncated or padded. Only the text selected for embedding is sent to Bedrock—memory metadata, tenant identifiers, asset identifiers, and database credentials are excluded from the model request.
+
+Database access remains behind the service layer so a CockroachDB Managed MCP adapter can be added without changing route contracts.
 
 Search uses exact cosine distance (`<=>`) today. The optional vector-index DDL remains in `backend/alembic/versions/0002_vector_index_future.sql`; enable and tune it only after representative embeddings and query-volume measurements are available.

@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+pysqlite:///./fixrecall.db"
     cors_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     demo_user_id: str = "00000000-0000-4000-8000-000000000001"
+    embedding_provider: Literal["local", "bedrock"] = "local"
+    aws_region: str = "us-east-1"
+    bedrock_embedding_model_id: str = "amazon.titan-embed-text-v1"
 
     @field_validator("database_url", mode="before")
     @classmethod

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.models import Memory
 from app.schemas import MemoryCreate, MemorySearchRequest
 from app.services.assets import _transaction
-from app.services.embeddings import embedding_provider
+from app.services.embeddings import get_embedding_provider
 
 TYPE_IMPORTANCE = {
     "repair": Decimal("0.8500"), "incident": Decimal("0.8000"),
@@ -45,7 +45,7 @@ def _vector_literal(vector: list[float]) -> str:
 
 
 def store_memory(session: Session, user_id: uuid.UUID, payload: MemoryCreate) -> Memory:
-    vector = payload.embedding or embedding_provider.embed(f"{payload.title}\n{payload.content}")
+    vector = payload.embedding or get_embedding_provider().embed(f"{payload.title}\n{payload.content}")
     memory = Memory(
         user_id=user_id, asset_id=payload.asset_id, incident_id=payload.incident_id,
         memory_type=payload.memory_type, title=payload.title, content=payload.content,
@@ -85,7 +85,7 @@ def _cosine(left: list[float], right: list[float]) -> float:
 
 
 def semantic_search(session: Session, user_id: uuid.UUID, request: MemorySearchRequest) -> list[tuple[Memory, float]]:
-    vector = request.embedding or embedding_provider.embed(request.query)
+    vector = request.embedding or get_embedding_provider().embed(request.query)
     filters = [Memory.user_id == user_id]
     if request.asset_id is not None:
         filters.append(Memory.asset_id == request.asset_id)

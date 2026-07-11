@@ -28,7 +28,9 @@ Then run `cd frontend && npm install && cp .env.example .env.local && npm run de
 
 ## Environment variables
 
-Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME`, `BEDROCK_MODEL_ID`. Frontend: `NEXT_PUBLIC_API_BASE_URL`. AWS values are planned; examples contain no credentials.
+Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `EMBEDDING_PROVIDER`, `AWS_REGION`, `BEDROCK_EMBEDDING_MODEL_ID`, and `S3_BUCKET_NAME`. Frontend: `NEXT_PUBLIC_API_BASE_URL`.
+
+Use `EMBEDDING_PROVIDER=local` for deterministic development and tests. Production can use `EMBEDDING_PROVIDER=bedrock` with an embedding model that returns exactly 1,536 values; the default is `amazon.titan-embed-text-v1`. FixRecall uses boto3's default AWS credential chain—do not put long-lived AWS keys in `.env`.
 
 ## API endpoints
 
@@ -37,7 +39,9 @@ Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `AWS_REGION`, `AWS_ACCESS_KEY_I
 | GET | `/health` | Liveness |
 | GET/POST | `/api/v1/assets` | List/create assets |
 | GET/PATCH | `/api/v1/assets/{asset_id}` | Read/update asset |
-| GET | `/api/v1/assets/{asset_id}/timeline` | Incident/repair history |
+| GET | `/api/v1/assets/{asset_id}/memory` | Persistent memory events |
+| GET | `/api/v1/assets/{asset_id}/timeline` | Reconstructed memory timeline |
+| POST | `/api/v1/memory/search` | Semantic memory retrieval |
 
 Requests currently use demo user `00000000-0000-4000-8000-000000000001`; this is not a production security boundary.
 
@@ -57,7 +61,7 @@ Requests currently use demo user `00000000-0000-4000-8000-000000000001`; this is
 | CockroachDB Distributed Vector Indexing | **In progress** — vector DDL and future index SQL; retrieval is not implemented |
 | CockroachDB Cloud Managed MCP Server | **Planned** |
 | CockroachDB Agent Skills | **Planned**, if implemented later |
-| Amazon Bedrock | **Planned** |
+| Amazon Bedrock | **Implemented** — production embedding provider via Bedrock Runtime |
 | AWS Lambda | **Planned** |
 | Amazon S3 | **Planned** |
 | Amazon Textract | **Planned** |
@@ -73,7 +77,7 @@ Least privilege, verified TLS, parameterized queries, strict validation, externa
 1. Add authentication and authorization.
 2. Connect CockroachDB Cloud and validate vector indexing.
 3. Add S3 and Textract/Lambda processing.
-4. Add Bedrock memory extraction and real vector retrieval.
+4. Add Bedrock-powered memory extraction on top of the implemented embedding provider.
 5. Add Cloud Managed MCP, Agent Skills, observability, and deployment.
 
 Apache-2.0 licensed.
