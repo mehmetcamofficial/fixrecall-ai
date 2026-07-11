@@ -28,7 +28,7 @@ Then run `cd frontend && npm install && cp .env.example .env.local && npm run de
 
 ## Environment variables
 
-Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `EMBEDDING_PROVIDER`, `AWS_REGION`, `BEDROCK_EMBEDDING_MODEL_ID`, and `S3_BUCKET_NAME`. Frontend: `NEXT_PUBLIC_API_BASE_URL`.
+Backend: `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `EMBEDDING_PROVIDER`, `REASONING_PROVIDER`, `AWS_REGION`, `BEDROCK_EMBEDDING_MODEL_ID`, `BEDROCK_REASONING_MODEL_ID`, and `S3_BUCKET_NAME`. Frontend: `NEXT_PUBLIC_API_BASE_URL`.
 
 Use `EMBEDDING_PROVIDER=local` for deterministic development and tests. Production can use `EMBEDDING_PROVIDER=bedrock` with an embedding model that returns exactly 1,536 values; the default is `amazon.titan-embed-text-v1`. FixRecall uses boto3's default AWS credential chain—do not put long-lived AWS keys in `.env`.
 
@@ -42,6 +42,13 @@ Use `EMBEDDING_PROVIDER=local` for deterministic development and tests. Producti
 | GET | `/api/v1/assets/{asset_id}/memory` | Persistent memory events |
 | GET | `/api/v1/assets/{asset_id}/timeline` | Reconstructed memory timeline |
 | POST | `/api/v1/memory/search` | Semantic memory retrieval |
+| POST | `/api/v1/assets/{asset_id}/guardian/analyze` | Evidence-grounded Guardian analysis |
+
+## Guardian Agent
+
+Guardian validates asset scope, retrieves structured ownership history and semantic memories, detects recurrence deterministically, applies non-negotiable safety escalation, and asks the configured reasoning provider for a constrained structured assessment. `REASONING_PROVIDER=local` is deterministic and explicitly marked as a development fallback. `bedrock` uses Bedrock Runtime's Converse API and the default AWS credential chain; mocked tests cover the adapter, but no real Bedrock reasoning invocation has been performed.
+
+Every analysis creates a sanitized `AgentAction` audit record. Full raw questions and provider responses are not stored in the audit. An `ai_observation` memory is created only when `save_observation=true`. Any external action always requires explicit human approval; Guardian does not book service, send notifications, or execute repairs.
 
 Requests currently use demo user `00000000-0000-4000-8000-000000000001`; this is not a production security boundary.
 

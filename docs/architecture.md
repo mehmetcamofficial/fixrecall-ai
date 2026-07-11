@@ -30,3 +30,20 @@ Provider selection uses `EMBEDDING_PROVIDER=local|bedrock`. The default Bedrock 
 Database access remains behind the service layer so a CockroachDB Managed MCP adapter can be added without changing route contracts.
 
 Search uses exact cosine distance (`<=>`) today. The optional vector-index DDL remains in `backend/alembic/versions/0002_vector_index_future.sql`; enable and tune it only after representative embeddings and query-volume measurements are available.
+
+## Guardian Agent
+
+```text
+scoped asset + question
+  → asset/timeline/incidents/repairs/documents
+  → Memory Service semantic search
+  → deterministic recurrence + safety rules
+  → constrained evidence package
+  → LocalReasoningProvider | BedrockReasoningProvider
+  → typed response + AgentAction audit
+  → optional sanitized ai_observation memory
+```
+
+Recurrence requires structured support: repeated incident category/title, multiple unresolved incidents, an unsuccessful repair, or multiple high-similarity incident/repair memories. Model output cannot independently declare recurrence. Electrical, smoke, burning, leak, swelling, overheating, and water/electricity signals override provider output with stop-use and qualified-professional guidance.
+
+The Bedrock adapter uses the model-independent Converse transport and validates returned text against the `ReasoningResult` schema. Only the question and constrained evidence are sent. Provider errors are sanitized, transient failures use bounded retry, and local tests never access AWS.

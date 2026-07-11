@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     embedding_provider: Literal["local", "bedrock"] = "local"
     aws_region: str = "us-east-1"
     bedrock_embedding_model_id: str = "amazon.titan-embed-text-v1"
+    reasoning_provider: Literal["local", "bedrock"] = "local"
+    bedrock_reasoning_model_id: str = ""
 
     @field_validator("database_url", mode="before")
     @classmethod
